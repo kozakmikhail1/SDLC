@@ -1,0 +1,44 @@
+@startuml deployment
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam node {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam artifact {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam database {
+  BorderColor black
+  BackgroundColor white
+}
+
+node "Компьютер пользователя" as PC {
+  artifact "Браузер" as Browser
+}
+
+node "Сервер (VM, 2 vCPU, 2 GB RAM)" as Server {
+  node "Docker: web" as DWeb {
+    artifact "nginx\n(статика React)" as Nginx
+  }
+  node "Docker: api" as DApi {
+    artifact "debt-api.jar\n(Spring Boot, JRE 21)" as Api
+  }
+  node "Docker: db" as DDb {
+    database "PostgreSQL 16\n(данные долгов)" as Pg
+  }
+}
+
+node "Почтовый сервер" as Mail {
+  artifact "SMTP-сервис" as Smtp
+}
+
+PC --> Server : HTTPS (443)
+Browser ..> Nginx : загрузка SPA
+Nginx --> Api : /api, HTTP (внутренняя сеть)
+Api --> Pg : JDBC (5432)
+Api --> Smtp : SMTP (587, TLS)
+@enduml

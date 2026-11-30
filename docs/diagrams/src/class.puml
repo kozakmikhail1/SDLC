@@ -1,0 +1,106 @@
+@startuml class
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam class {
+  BorderColor black
+  BackgroundColor white
+}
+hide empty members
+
+interface DebtRepository <<repository>> {
+  + save(debt : Debt) : Debt
+  + findById(id : Long) : Debt
+  + findActive(userId : Long) : List<Debt>
+}
+
+class User <<entity>> {
+  - id : Long
+  - email : String
+  - name : String
+  - passwordHash : String
+  - blocked : boolean
+  - failedAttempts : int
+  - lockedUntil : Instant
+  + register(email, name, password)
+  + login(email, password) : Session
+  + block(reason : String)
+  + deleteAccount()
+}
+
+class Friendship <<entity>> {
+  - id : Long
+  - status : FriendshipStatus
+  + accept()
+  + reject()
+}
+
+class Debt <<entity>> {
+  - id : Long
+  - amount : BigDecimal
+  - currency : Currency
+  - debtDate : LocalDate
+  - dueDate : LocalDate
+  - comment : String
+  - status : DebtStatus
+  - remaining : BigDecimal
+  - version : long
+  + confirm()
+  + reject()
+  + edit(amount, dueDate, comment)
+  + repay(amount : BigDecimal, paidOn : LocalDate) : Repayment
+  + markOverdue()
+  + isClosed() : boolean
+}
+
+class GroupDebt <<entity>> {
+  - participants : List<User>
+  + split() : List<Debt>
+}
+
+class Repayment <<entity>> {
+  - id : Long
+  - amount : BigDecimal
+  - paidOn : LocalDate
+}
+
+class DebtService <<service>> {
+  + createDebt(dto : DebtDto) : Debt
+  + confirmDebt(id : Long)
+  + repay(id : Long, amount : BigDecimal)
+}
+
+class BalanceCalculator <<service>> {
+  + calculate(userId : Long) : Map<Currency, BigDecimal>
+}
+
+class OutboxMessage <<entity>> {
+  - recipient : String
+  - subject : String
+  - body : String
+  - status : OutboxStatus
+  - attempts : int
+  + markSent()
+  + markRetry()
+}
+
+class OutboxSender <<service>> {
+  + sendPending()
+}
+
+class JpaDebtRepository <<repository>>
+
+User "1" -- "0..*" Debt : creditor >
+User "1" -- "0..*" Debt : debtor >
+User "2" -- "0..*" Friendship
+Debt <|-- GroupDebt
+Debt "1" *-- "0..*" Repayment
+DebtService ..> DebtRepository : uses
+DebtService ..> BalanceCalculator : uses
+DebtService ..> OutboxMessage : creates
+DebtRepository <|.. JpaDebtRepository
+OutboxSender ..> OutboxMessage : reads
+@enduml
