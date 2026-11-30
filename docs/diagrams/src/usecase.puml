@@ -1,0 +1,58 @@
+@startuml usecase
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam usecase {
+  BorderColor black
+  BackgroundColor white
+}
+left to right direction
+
+actor "Гость" as Guest
+actor "Пользователь" as User
+actor "Администратор" as Admin
+actor "Время" as Time
+actor "Почтовый сервис" as Mail
+
+rectangle "Система «Должок»" {
+  usecase "UC – 02\nВойти в систему" as UC02
+  usecase "UC – 01\nЗарегистрироваться" as UC01
+  usecase "UC – 06\nСоздать групповой долг" as UC06
+  usecase "UC – 05\nСоздать долг" as UC05
+  usecase "UC – 07\nПодтвердить или\nотклонить долг" as UC07
+  usecase "UC – 09\nЗафиксировать погашение" as UC09
+  usecase "UC – 12\nЗаблокировать\nучётную запись" as UC12
+  usecase "UC – 03\nПригласить друга" as UC03
+  usecase "UC – 04\nОтветить на\nприглашение" as UC04
+  usecase "UC – 08\nИзменить или удалить\nнеподтверждённый долг" as UC08
+  usecase "UC – 10\nПросмотреть баланс\nи историю" as UC10
+  usecase "UC – 13\nУдалить учётную\nзапись" as UC13
+  usecase "UC – 11\nОтправить уведомление\nо сроке возврата" as UC11
+}
+
+' группируем, чтобы связанные элементы стояли рядом
+' actor -> use case
+Guest --> UC01
+Guest --> UC02
+User --> UC03
+User --> UC04
+User --> UC05
+User --> UC06
+User --> UC07
+User --> UC08
+User --> UC09
+User --> UC10
+User --> UC13
+Admin --> UC12
+Time --> UC11
+UC11 --> Mail
+
+' include / extend
+UC05 ..> UC02 : <<include>>
+UC09 ..> UC02 : <<include>>
+UC10 ..> UC02 : <<include>>
+UC06 ..> UC05 : <<extend>>
+@enduml

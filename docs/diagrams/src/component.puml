@@ -1,0 +1,56 @@
+@startuml component
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam component {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam package {
+  BorderColor black
+  BackgroundColor white
+}
+skinparam interface {
+  BorderColor black
+  BackgroundColor white
+}
+
+package "Клиент" {
+  [Web-клиент (React SPA)] as Web
+}
+
+package "Сервер приложения (Spring Boot)" {
+  [Модуль аутентификации] as Auth
+  [Модуль друзей] as Friends
+  [Модуль долгов] as Debts
+  [Модуль баланса] as Balance
+  [Модуль уведомлений] as Notif
+  [Модуль администратора] as Admin
+}
+
+database "PostgreSQL 16" as DB
+[SMTP-сервис] as SMTP
+
+interface "REST API\n(JSON, HTTPS)" as RestApi
+interface "IDebtRepository" as IRepo
+interface "IMailSender" as IMail
+
+Web -- RestApi
+RestApi - Auth
+RestApi - Friends
+RestApi - Debts
+RestApi - Balance
+RestApi - Admin
+
+Debts ..> Friends : проверка дружбы
+Debts ..> Notif : постановка письма
+Balance ..> Debts : читает долги
+Admin ..> Auth : блокировка
+
+Debts -> IRepo
+IRepo -- DB : JDBC
+Notif -> IMail
+IMail -- SMTP : SMTP
+Auth -> IRepo
+@enduml
