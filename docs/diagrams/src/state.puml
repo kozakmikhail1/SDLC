@@ -1,0 +1,33 @@
+@startuml state
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 10
+skinparam shadowing false
+left to right direction
+skinparam state {
+  BorderColor black
+  BackgroundColor white
+  FontSize 10
+}
+
+[*] --> PC : создание автором
+state "Ожидает подтверждения\n(PENDING_CONFIRMATION)" as PC
+state "Активен\n(ACTIVE)" as AC
+state "Просрочен\n(OVERDUE)" as OV
+state "Закрыт\n(CLOSED)" as CL
+state "Отклонён\n(REJECTED)" as RJ
+state "Удалён\n(DELETED)" as DL
+
+PC --> PC : изменить сумму\nили срок (автор)
+PC --> DL : удалить (автор)
+PC --> AC : подтверждение\nвторой стороной
+PC --> RJ : отклонение\nвторым участником
+AC --> AC : частичное погашение
+AC --> OV : срок прошёл\n(событие «Время»)
+AC --> CL : погашение,\nостаток = 0
+OV --> OV : частичное погашение
+OV --> CL : погашение,\nостаток = 0
+CL --> [*]
+RJ --> [*]
+DL --> [*]
+@enduml

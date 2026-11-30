@@ -1,0 +1,72 @@
+@startuml sequence
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam hyperlinkUnderline false
+skinparam hyperlinkColor black
+skinparam ArrowColor black
+skinparam ParticipantBorderColor black
+skinparam ParticipantBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ActorBackgroundColor white
+skinparam SequenceLifeLineBorderColor black
+skinparam SequenceLifeLineBackgroundColor white
+skinparam NoteBorderColor black
+skinparam NoteBackgroundColor white
+
+hide footbox
+mainframe sd Создание долга (UC – 05)
+
+note over DB : Письмо уходит асинхронно фоновым процессом outbox (ADR-0005)
+
+actor "Пользователь" as U
+participant "Страница        \n«Новый долг»    " as UI
+participant "Контроллер      \nдолгов          " as C
+participant "Сервис          \nдолгов          " as S
+participant "Репозиторий     \nдолгов          " as R
+participant "База\nданных" as DB
+
+activate U
+U -> UI : Нажать «Сохранить»
+activate UI
+UI -> C : POST /api/debts
+activate C
+C -> S : createDebt(dto)
+activate S
+S -> S : проверить сумму и срок
+S -> R : проверить дружбу
+activate R
+R -> DB : SELECT friendship
+activate DB
+DB --> R : ACCEPTED
+deactivate DB
+R --> S : ACCEPTED
+deactivate R
+
+alt [дружба не подтверждена]
+  S --> C : 422 Сначала добавьте друга
+  deactivate S
+  C --> UI : 422
+  deactivate C
+  UI --> U : Показать ошибку
+  deactivate UI
+else [дружба подтверждена]
+  S -> R : сохранить долг
+  activate R
+  R -> DB : INSERT debts, outbox
+  activate DB
+  DB --> R : id долга
+  deactivate DB
+  R --> S : id долга
+  deactivate R
+  S --> C : DebtDto(id)
+  deactivate S
+  C --> UI : 201 Created
+  deactivate C
+  UI --> U : Ожидает подтверждения
+  deactivate UI
+end
+deactivate U
+
+@enduml
