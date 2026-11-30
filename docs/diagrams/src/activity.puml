@@ -1,0 +1,31 @@
+@startuml activity
+skinparam monochrome true
+skinparam defaultFontName "Times New Roman"
+skinparam shadowing false
+skinparam activity {
+  BorderColor black
+  BackgroundColor white
+}
+' Схема алгоритма по ГОСТ 19.701-90: создание долга (UC-05)
+start
+:Открыть форму «Новый долг»;
+repeat
+  :Ввод: направление, друг, сумма, валюта, срок возврата;
+  backward:Подсветить незаполненные поля;
+repeat while (Поля заполнены?) is (нет)
+if (Дружба с другом подтверждена?) then (нет)
+  :Вывод: «Сначала добавьте друга»;
+  stop
+else (да)
+endif
+repeat
+  :Проверка: сумма > 0, срок не раньше даты долга;
+  backward:Вывод ошибки у поля;
+repeat while (Сумма > 0 и срок корректен?) is (нет)
+if (Групповой долг, 3-5 участников?) then (да)
+  :Разделить сумму поровну между участниками;
+endif
+:Сохранить долг и запись письма в outbox\n(одна транзакция);
+:Вывод: «Ожидает подтверждения»;
+stop
+@enduml
